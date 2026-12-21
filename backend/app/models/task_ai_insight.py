@@ -1,3 +1,4 @@
+from sqlalchemy import Index
 
 from datetime import datetime
 
@@ -18,7 +19,10 @@ from app.db.base import Base
 class TaskAIInsight(Base):
 
     __tablename__ = "task_ai_insights"
-    __table_args__ = {"schema": "public"}
+    __table_args__ = (
+        Index('idx_task_ai_insights_task_id', 'task_id'),
+        {"schema": "public"},
+    )
 
     id: Mapped[int] = mapped_column(
         BigInteger,
