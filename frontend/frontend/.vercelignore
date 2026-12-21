@@ -1,0 +1,14 @@
+# Deploy the frontend source needed for the Vercel build only.
+node_modules
+dist
+.git
+.env
+.env.local
+.env.*.local
+docs
+tests
+scripts
+test-results
+playwright-report
+README.md
+*.log
