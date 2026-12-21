@@ -1,3 +1,5 @@
+import { googleClientId } from '../../config/public'
+
 type Credential = { credential: string }
 type GoogleIdentity = {
   initialize: (options: { client_id: string; callback: (response: Credential) => void; auto_select: boolean; ux_mode: 'popup' }) => void
@@ -32,8 +34,7 @@ export function loadGoogle(): Promise<GoogleIdentity> {
 }
 
 export async function initializeGoogle(onCredential: (credential: string) => void) {
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-  if (!clientId) throw new Error('Google sign-in is not configured. Set the public VITE_GOOGLE_CLIENT_ID to match the backend.')
+  const clientId = googleClientId
   callback = onCredential
   const google = await loadGoogle()
   if (!initialized) {
