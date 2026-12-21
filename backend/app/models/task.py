@@ -1,3 +1,4 @@
+from sqlalchemy import Index
 
 from datetime import datetime
 
@@ -13,6 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ENUM
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql.schema import ForeignKey
 
 from app.db.base import Base
 
@@ -22,6 +24,7 @@ from app.models.enums import TaskStatus, TaskPriority
 task_status_enum = ENUM(
     TaskStatus,
     name="task_status",
+    schema="public",
     create_type=False,
     values_callable=lambda enum_cls: [
         item.value for item in enum_cls
@@ -32,6 +35,7 @@ task_status_enum = ENUM(
 task_priority_enum = ENUM(
     TaskPriority,
     name="task_priority",
+    schema="public",
     create_type=False,
     values_callable=lambda enum_cls: [
         item.value for item in enum_cls
@@ -42,7 +46,17 @@ task_priority_enum = ENUM(
 class Task(Base):
 
     __tablename__ = "tasks"
-    __table_args__ = {"schema": "public"}
+    __table_args__ = (
+        Index('idx_tasks_created_at', 'created_at'),
+        Index('idx_tasks_due_date', 'due_date'),
+        Index('idx_tasks_priority', 'priority'),
+        Index('idx_tasks_status', 'status'),
+        Index('ix_tasks_owner_created', 'user_id', 'created_at', 'id'),
+        Index('ix_tasks_owner_due', 'user_id', 'due_date', 'id'),
+        Index('ix_tasks_owner_status', 'user_id', 'status'),
+        Index('ix_tasks_owner_priority', 'user_id', 'priority'),
+        {"schema": "public"},
+    )
 
     id: Mapped[int] = mapped_column(
         BigInteger,
@@ -108,18 +122,30 @@ class Task(Base):
     blockers = relationship(
         "TaskBlocker",
         back_populates="task",
-        passive_deletes=True
+        passive_deletes="all"
     )
 
     activity_logs = relationship(
         "TaskActivityLog",
         back_populates="task",
-        passive_deletes=True
+        passive_deletes="all"
     )
 
     ai_insights = relationship(
         "TaskAIInsight",
         back_populates="task",
-        passive_deletes=True
+        passive_deletes="all"
     )
 
+    user_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("public.users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+
+    user = relationship(
+        "User",
+        back_populates="tasks"
+    )

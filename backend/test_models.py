@@ -1,42 +1,23 @@
-from app.db.database import engine
-from app.db.base import Base
-
-expected_tables = {
-    "public.tasks",
-    "public.task_blockers",
-    "public.task_activity_logs",
-    "public.task_ai_insights"
-}
-
-print("\nSQLAlchemy registered tables:")
-
-for table_name in Base.metadata.tables:
-    print(table_name)
+"""Manual read-only schema probe; importing this file never connects to a DB."""
 
 
-print("\nChecking PostgreSQL tables...")
-
-with engine.connect() as connection:
-
+def main():
     from sqlalchemy import inspect
+    from sqlalchemy.orm import configure_mappers
+    from app.db.database import engine
+    from app.db.base import Base
+    configure_mappers()
+    print("Registered tables:", sorted(Base.metadata.tables))
+    try:
+        with engine.connect() as connection:
+            existing = {"public." + table for table in inspect(connection).get_table_names(schema="public")}
+        missing = set(Base.metadata.tables) - existing
+        print("Missing tables:", sorted(missing))
+        if missing:
+            raise SystemExit(1)
+    finally:
+        engine.dispose()
 
-    inspector = inspect(connection)
 
-    existing_tables = {
-        f"public.{table}"
-        for table in inspector.get_table_names(schema="public")
-    }
-
-
-missing_tables = expected_tables - existing_tables
-
-if not missing_tables:
-
-    print("\nAll four PostgreSQL tables exist!")
-
-else:
-
-    print("\nMissing tables:")
-
-    for table in missing_tables:
-        print(table)
+if __name__ == "__main__":
+    main()

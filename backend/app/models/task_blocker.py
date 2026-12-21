@@ -1,3 +1,4 @@
+from sqlalchemy import Index
 
 from datetime import datetime
 
@@ -18,7 +19,11 @@ from app.db.base import Base
 class TaskBlocker(Base):
 
     __tablename__ = "task_blockers"
-    __table_args__ = {"schema": "public"}
+    __table_args__ = (
+        Index('idx_task_blockers_task_id', 'task_id'),
+        Index('ix_blockers_task_resolved', 'task_id', 'is_resolved'),
+        {"schema": "public"},
+    )
 
     id: Mapped[int] = mapped_column(
         BigInteger,
