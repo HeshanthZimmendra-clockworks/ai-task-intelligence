@@ -22,6 +22,7 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://localhost:3000",
         "https://ai-task-intelligence.vercel.app",
+        "https://ai-task-intelligence-alpha.vercel.app",
     ]
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
