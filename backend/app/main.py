@@ -1,16 +1,25 @@
-
 from fastapi import FastAPI
 
+from app.api.v1.tasks import router as task_router
+from app.core.config import settings
+
+
 app = FastAPI(
-    title="AI Task Intelligence API",
-    description="Backend API for our task management dashboard",
-    version="1.0.0"
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    debug=settings.DEBUG
 )
 
 
-@app.get("/")
-async def root():
+app.include_router(
+    task_router,
+    prefix="/api/v1"
+)
+
+
+@app.get("/health")
+def health_check():
     return {
-        "message": "Welcome to AI Task Intelligence API",
-        "status": "running"
+        "status": "healthy",
+        "application": settings.APP_NAME
     }
