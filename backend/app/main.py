@@ -12,6 +12,7 @@ from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
 from app.db.database import engine, get_db
 from app.schemas.errors import ErrorResponse
+from app.api.v1 import tasks, auth, blockers, activities, dashboard, ai
 
 configure_logging(settings.LOG_LEVEL)
 logger = logging.getLogger("app.requests")
@@ -26,10 +27,11 @@ async def lifespan(app):
 app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION,
               debug=settings.DEBUG and settings.ENVIRONMENT == "development", lifespan=lifespan)
 install_error_handlers(app)
-for module in (tasks, auth, blockers, activities, dashboard):
+for module in (tasks, auth, blockers, activities, dashboard, ai):
     app.include_router(module.router, prefix="/api/v1", responses={
         code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422, 500, 503)
     })
+
 
 
 @app.middleware("http")

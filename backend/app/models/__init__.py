@@ -1,4 +1,4 @@
-
+from app.models.ai_model_call import AIModelCall
 from app.models.user import User
 from app.models.task import Task
 from app.models.task_blocker import TaskBlocker
@@ -10,5 +10,6 @@ __all__ = [
     "Task",
     "TaskBlocker",
     "TaskActivityLog",
-    "TaskAIInsight"
+    "TaskAIInsight",
+    "AIModelCall"
 ]

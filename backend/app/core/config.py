@@ -35,5 +35,26 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=True)
 
+    # Provider selection
+    AI_DEFAULT_PROVIDER: Literal["groq", "openai"] = "groq"
+
+    # Groq credentials and ordered model lists
+    GROQ_API_KEY: str = ""
+    GROQ_DEFAULT_MODELS: list[str] = Field(default_factory=list)
+    GROQ_CLASSIFICATION_MODELS: list[str] = Field(default_factory=list)
+    GROQ_PLANNING_MODELS: list[str] = Field(default_factory=list)
+    GROQ_BLOCKER_ANALYSIS_MODELS: list[str] = Field(default_factory=list)
+
+    # OpenAI credentials and ordered model list
+    AI_OPENAI_ENABLED: bool = False
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODELS: list[str] = Field(default_factory=list)
+
+    # Execution limits
+    AI_TIMEOUT_SECONDS: int = Field(default=60, ge=1, le=300)
+    AI_MODEL_TIMEOUT_SECONDS: int = Field(default=20, ge=1, le=120)
+    AI_MAX_MODEL_ATTEMPTS: int = Field(default=3, ge=1, le=10)
+    AI_MAX_CONCURRENT_CALLS: int = Field(default=3, ge=1, le=20)
+    AI_MAX_OUTPUT_TOKENS: int = Field(default=1200, ge=1, le=16000)
 
 settings = Settings()
