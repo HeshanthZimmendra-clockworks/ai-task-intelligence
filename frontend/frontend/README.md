@@ -40,9 +40,19 @@ session. Logout and 401/403 clear the session and Query cache.
 - Reusable controls, accessible labels/dialogs, notifications, skeletons, loading,
   error/retry, and empty states. Reduced motion is respected.
 
-AI insights clearly show unavailable: the backend has storage but no generation
-or retrieval API. There is no time-series productivity endpoint, blocker severity,
-or blocker-description editing endpoint; those capabilities are not fabricated.
+AI classification is available from a task's detail page and the AI insights
+page. Select a task, choose Groq (default) or OpenAI (paid), and click **Classify
+task**. Requests use the signed-in session and call
+`POST /api/v1/ai/tasks/{task_id}/classify?provider_name=groq`. The API must include
+the AI router and its database migration. OpenAI requires backend enablement.
+Results show suggested category/priority, explanation, clarification questions,
+and expandable execution details including the run ID. Suggestions do not update
+task records. Model calls are never automatically retried by the frontend.
+For local classification development, `.env.development.local` overrides the API
+URL to `http://127.0.0.1:8000/api/v1`; production configuration is separate.
+
+There is no time-series productivity endpoint, blocker severity, or
+blocker-description editing endpoint; those capabilities are not fabricated.
 
 ## Verification
 
@@ -102,3 +112,18 @@ Google Console. No backend secrets belong in `VITE_*` values.
 - [Implementation report and verification limits](docs/IMPLEMENTATION_REPORT.md)
 - [Complete frontend file contents](docs/FRONTEND_FILES.md)
 - [Current source-generated OpenAPI](docs/openapi.current.json)
+## Production sign-in configuration
+
+The committed `.env.production` contains only public browser configuration: the
+Render API URL and the Google Web client ID matching the backend. Vite includes
+these in the production build; Vercel environment variables take precedence.
+If you define `VITE_GOOGLE_CLIENT_ID` in Vercel, keep it nonempty and equal to
+Render's `GOOGLE_CLIENT_ID`, then redeploy after any change.
+
+Authorize `https://ai-task-intelligence-alpha.vercel.app` under Authorized JavaScript
+origins in the Google Cloud Web OAuth client. Do not include `/login`. The backend
+CORS settings must include that origin. Never add Google client secrets, JWT
+signing keys, or database credentials to any `VITE_` variable.
+
+See [production sign-in recovery](docs/PRODUCTION_SIGN_IN.md) for the exact
+Vercel/Render settings and verified deployment diagnosis.
