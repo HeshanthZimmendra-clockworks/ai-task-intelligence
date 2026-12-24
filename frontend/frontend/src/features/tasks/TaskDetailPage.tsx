@@ -13,7 +13,7 @@ import { PriorityBadge, StatusBadge } from './TaskBadges'
 import { TaskEditor } from './TaskEditor'
 import { ActivityFeed } from '../activities/ActivityFeed'
 import { BlockerPanel } from '../blockers/BlockerPanel'
-import { InsightsUnavailable } from '../ai-insights/InsightsPage'
+import { TaskClassificationPanel } from '../ai-insights/TaskClassificationPanel'
 import NotFoundPage from '../../pages/NotFoundPage'
 
 export default function TaskDetailPage() {
@@ -36,7 +36,7 @@ export default function TaskDetailPage() {
       <div className="mt-7 border-t border-slate-100 pt-5"><h2 className="section-title mb-4">Progress</h2><Progress value={task.progress_percentage} /></div>
       <dl className="mt-6 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-3">{[['Due date', task.due_date], ['Started', task.started_at], ['Completed', task.completed_at]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="mt-2 text-sm text-slate-700">{value ? dateTime(value, true) : 'Not set'}</dd></div>)}</dl></Card>
       <Card><div className="mb-5 flex flex-wrap items-end justify-between gap-3"><h2 className="section-title">Task history</h2><Field label="Show latest" htmlFor="task-history-limit"><select id="task-history-limit" className="input" value={limit} onChange={e => setLimit(Number(e.target.value))}><option value={20}>20 updates</option><option value={50}>50 updates</option><option value={100}>100 updates</option></select></Field></div>{history.isPending ? <PageSkeleton /> : history.isError ? <ErrorState error={history.error} retry={() => { void history.refetch() }} /> : <ActivityFeed items={history.data} />}</Card></div>
-      <div className="min-w-0 space-y-6"><Card><h2 className="section-title mb-4">Blockers</h2><BlockerPanel key={id} taskId={id} /></Card><Card><h2 className="section-title">AI insights</h2><InsightsUnavailable /></Card></div></div>
+      <div className="min-w-0 space-y-6"><Card><h2 className="section-title mb-4">Blockers</h2><BlockerPanel key={id} taskId={id} /></Card><Card><h2 className="section-title mb-4">AI classification</h2><TaskClassificationPanel key={`${task.id}:${task.updated_at}`} taskId={task.id} /></Card></div></div>
     <TaskEditor key={edit ? 'edit' : 'closed'} open={edit} onClose={() => setEdit(false)} task={task} />
     <ConfirmDialog open={deleting} title="Delete this task?" description="This permanently deletes the task and its blockers, activity history, and stored insights. This cannot be undone." busy={remove.isPending} onClose={() => { setDeleting(false); remove.reset() }} onConfirm={() => remove.mutate(id, { onSuccess: () => navigate('/tasks', { replace: true }) })} error={remove.error ? <ErrorState error={remove.error} /> : undefined} /></div>
 }
