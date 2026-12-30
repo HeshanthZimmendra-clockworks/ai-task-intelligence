@@ -36,6 +36,10 @@ class AuthService:
         except Exception:
             db.rollback()
             raise
+        if user.approval_status == "pending":
+            raise HTTPException(403, "Your access request has been submitted and is awaiting admin approval. Sign in again after approval.")
+        if user.approval_status != "approved":
+            raise HTTPException(403, "Your access request has been rejected. You cannot sign in to this application.")
         return {"access_token": create_access_token(user.id), "token_type": "bearer", "user": user}
 
 

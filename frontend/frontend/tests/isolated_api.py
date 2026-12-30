@@ -49,6 +49,15 @@ def foreign_keys(connection, record):
 
 Base.metadata.create_all(engine)
 
+# Existing CRUD fixtures deliberately represent users already approved by an admin.
+from app.models import Admin, User
+from app.core.admin_security import hash_password
+with Session(engine) as db:
+    db.add(Admin(email="admin@example.invalid", password_hash=hash_password("isolated-admin-password")))
+    db.add_all([User(google_id=credential, email=f"{credential}@example.invalid", full_name="Integration Tester", approval_status="approved")
+                for credential in ("isolated-user-one", "isolated-user-two")])
+    db.commit()
+
 
 def cleanup():
     engine.dispose()
@@ -68,7 +77,7 @@ def isolated_db():
 
 
 def isolated_google(credential):
-    if credential not in ("isolated-user-one", "isolated-user-two"):
+    if credential not in ("isolated-user-one", "isolated-user-two", "isolated-pending", "isolated-rejected"):
         raise ValueError("Invalid isolated test credential")
     return {"sub": credential, "email": f"{credential}@example.invalid", "name": "Integration Tester"}
 

@@ -6,6 +6,8 @@ from sqlalchemy import (
     String,
     Boolean,
     DateTime,
+    ForeignKey,
+    CheckConstraint,
     func
 )
 
@@ -17,7 +19,16 @@ from app.db.base import Base
 class User(Base):
 
     __tablename__ = "users"
-    __table_args__ = {"schema": "public"}
+    __table_args__ = (
+        CheckConstraint("approval_status IN ('pending', 'approved', 'rejected')", name="ck_users_approval_status"),
+        {"schema": "public"},
+    )
+
+    approval_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="pending", server_default="pending", index=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("public.admins.id"))
 
     id: Mapped[int] = mapped_column(
         BigInteger,

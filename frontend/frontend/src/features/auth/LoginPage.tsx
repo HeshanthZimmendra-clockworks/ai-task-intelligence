@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Layers3, ShieldCheck } from 'lucide-react'
 import { Brand } from '../../components/layout/Navigation'
 import { Button } from '../../components/ui/Button'
@@ -68,7 +68,7 @@ export default function LoginPage() {
       return <div className="flex gap-4" key={String(title)}><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-500 shadow-sm"><FeatureIcon size={20} aria-hidden="true" /></div><div><h2 className="text-sm font-semibold">{String(title)}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{String(text)}</p></div></div>
     })}</div></div><p className="text-xs text-slate-400">Task Intelligence · Built for focused work</p></div>
     <div className="login-panel"><div className="min-w-0 w-full max-w-sm"><div className="mb-12 lg:hidden"><Brand /></div><div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-600"><ArrowRight size={22} /></div>
-      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome to your workspace</h1><p className="mt-3 text-sm leading-6 text-slate-500">Sign in with Google to pick up where you left off.</p>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome to your workspace</h1><p className="mt-3 text-sm leading-6 text-slate-500">Sign in with Google to request access. An administrator must approve your account once before you can enter. Rejected requests are final.</p>
       {reason && <p className="info-banner mt-5" role="status">{reason}</p>}
       <div ref={button} className={`mt-8 min-h-11 ${checking ? 'pointer-events-none opacity-50' : ''}`} aria-busy={checking} />
       {!ready && !error && <p className="text-sm text-slate-500" role="status">Loading Google sign-in…</p>}
@@ -76,5 +76,6 @@ export default function LoginPage() {
       {error != null && <div className="mt-5"><ErrorState error={error} retry={() => { setError(null); setReady(false); setAttempt(value => value + 1) }} /></div>}
       <p className="mt-8 border-t border-slate-100 pt-6 text-xs leading-6 text-slate-400">Your session is kept in this tab’s memory. After a reload, Google may ask you to sign in again.</p>
       <Button variant="ghost" className="mt-4 px-0 text-xs" onClick={() => window.location.reload()}>Having trouble? Reload sign-in</Button>
+      <p className="mt-4"><Link to="/admin/login" className="text-xs text-indigo-600">Administrator sign-in</Link></p>
     </div></div></main>
 }

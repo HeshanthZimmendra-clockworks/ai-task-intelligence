@@ -43,9 +43,9 @@ def api():
         Base.metadata.create_all(engine)
     else:
         with engine.begin() as connection:
-            connection.execute(text("TRUNCATE public.users, public.tasks, public.task_blockers, public.task_activity_logs, public.task_ai_insights RESTART IDENTITY CASCADE"))
+            connection.execute(text("TRUNCATE public.admins, public.users, public.tasks, public.task_blockers, public.task_activity_logs, public.task_ai_insights RESTART IDENTITY CASCADE"))
     db = Session(engine)
-    db.add_all([User(id=i, google_id=str(i), email=f"{i}@example.com", full_name=f"User {i}") for i in (1, 2)])
+    db.add_all([User(id=i, google_id=str(i), email=f"{i}@example.com", full_name=f"User {i}", approval_status="approved") for i in (1, 2)])
     db.commit()
     if isolated_url:
         db.execute(text("SELECT setval(pg_get_serial_sequence('public.users', 'id'), 2)"))

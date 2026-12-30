@@ -6,7 +6,7 @@ export const statusSchema = z.enum(statuses)
 export const prioritySchema = z.enum(priorities)
 const id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
 const datetime = z.string()
-export const userSchema = z.object({ id, email: z.string(), full_name: z.string(), profile_picture: z.string().nullable(), is_active: z.boolean() })
+export const userSchema = z.object({ id, email: z.string(), full_name: z.string(), profile_picture: z.string().nullable(), is_active: z.boolean(), approval_status: z.enum(['pending', 'approved', 'rejected']) })
 export const tokenSchema = z.object({ access_token: z.string().min(1), token_type: z.string(), user: userSchema })
 export const taskSchema = z.object({
   id, title: z.string(), description: z.string().nullable(), status: statusSchema, priority: prioritySchema,
