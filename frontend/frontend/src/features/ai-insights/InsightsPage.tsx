@@ -107,6 +107,6 @@ export default function InsightsPage() {
           </div>
         </Card>
       )}
-    </div>
+    </div> // new
   );
 }
