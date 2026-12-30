@@ -33,7 +33,7 @@ class DashboardTests(unittest.TestCase):
         Base.metadata.create_all(self.engine)
         self.db = Session(self.engine)
         self.db.add_all([
-            User(id=i, google_id=str(i), email=f"{i}@example.com", full_name="Test")
+            User(id=i, google_id=str(i), email=f"{i}@example.com", full_name="Test", approval_status="approved")
             for i in (1, 2, 3)
         ])
         now = datetime.now(timezone.utc)

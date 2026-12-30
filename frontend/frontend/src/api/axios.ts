@@ -18,7 +18,7 @@ api.interceptors.response.use(response => response, (error: unknown) => {
   if (axios.isAxiosError(error) && error.config?.headers.has('Authorization') && [401, 403].includes(error.response?.status ?? 0)) {
     // Ignore failures belonging to an already replaced session.
     if (error.config.headers.get('Authorization') === `Bearer ${session.getToken()}`) {
-      session.clear(error.response?.status === 403 ? 'Your account is inactive. Please contact your administrator.' : 'Your session expired. Please sign in again.')
+      session.clear(error.response?.status === 403 ? 'Your account does not have access. Please sign in to check your approval status.' : 'Your session expired. Please sign in again.')
     }
   }
   return Promise.reject(error)

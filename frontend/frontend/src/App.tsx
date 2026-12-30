@@ -9,6 +9,8 @@ import { ErrorBoundary } from './components/common/ErrorBoundary'
 import DashboardLayout from './components/layout/DashboardLayout'
 
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage'))
+const AdminLoginPage = lazy(() => import('./features/admin/AdminLoginPage'))
+const AdminDashboardPage = lazy(() => import('./features/admin/AdminDashboardPage'))
 const TasksPage = lazy(() => import('./features/tasks/TasksPage'))
 const TaskDetailPage = lazy(() => import('./features/tasks/TaskDetailPage'))
 const BlockersPage = lazy(() => import('./features/blockers/BlockersPage'))
@@ -23,7 +25,7 @@ function DocumentTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     const label = pathname.startsWith('/login') ? 'Sign in' : pathname.startsWith('/tasks/') ? 'Task details' : pathname.startsWith('/tasks') ? 'My tasks' : pathname.startsWith('/blockers') ? 'Blockers' : pathname.startsWith('/activities') ? 'Activity' : pathname.startsWith('/insights') ? 'AI insights' : pathname.startsWith('/account') ? 'Account' : pathname.startsWith('/overdue') ? 'Overdue tasks' : 'Overview'
-    document.title = `${label} · Task Intelligence`
+    document.title = `${pathname.startsWith('/admin') ? 'Administration' : label} · Task Intelligence`
   }, [pathname])
   return null
 }
@@ -31,6 +33,8 @@ function DocumentTitle() {
 export default function App() {
   return <ErrorBoundary><ToastProvider><AuthProvider><BrowserRouter><DocumentTitle /><Suspense fallback={<div className="p-6"><PageSkeleton /></div>}><Routes>
     <Route path="/login" element={<LoginPage />} />
+    <Route path="/admin/login" element={<AdminLoginPage />} />
+    <Route path="/admin" element={<AdminDashboardPage />} />
     <Route element={<ProtectedLayout />}>
       <Route index element={<DashboardPage />} /><Route path="tasks" element={<TasksPage />} /><Route path="tasks/:taskId" element={<TaskDetailPage />} />
       <Route path="blockers" element={<BlockersPage />} /><Route path="activities" element={<ActivitiesPage />} /><Route path="insights" element={<InsightsPage />} />

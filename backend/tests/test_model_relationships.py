@@ -13,7 +13,7 @@ class ModelRelationshipTests(unittest.TestCase):
         self.assertEqual(
             set(Base.metadata.tables),
             {"public.users", "public.tasks", "public.task_blockers",
-             "public.task_activity_logs", "public.task_ai_insights"},
+             "public.task_activity_logs", "public.task_ai_insights", "public.ai_model_calls", "public.admins"},
         )
         task = Task(title="Relationship regression")
         for attribute, model, values in (

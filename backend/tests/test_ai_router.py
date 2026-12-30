@@ -61,10 +61,10 @@ def test_timeout_falls_back_and_stops_after_success(monkeypatch):
             ),
         )
 
-    monkeypatch.setattr(router, "execute_groq_attempt", fake_attempt)
+    monkeypatch.setattr(router, "execute_model_attempt", fake_attempt)
 
     response = asyncio.run(
-        router.run_groq_workflow(
+        router.run_workflow(
             workflow="classification",
             user_id=None,
             run_id="fallback-test",

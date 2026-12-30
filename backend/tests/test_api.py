@@ -132,6 +132,11 @@ def test_google_login_profile_sync_conflict_and_inactive(api):
     client, db, headers = api
     info = {"sub": "new-sub", "email": "new@example.com", "name": "New User"}
     with patch("app.service.auth_service.verify_google_token", return_value=info):
+        pending = client.post("/api/v1/auth/google", json={"credential": "google-token"})
+        assert pending.status_code == 403
+        user = db.query(User).filter(User.google_id == "new-sub").one()
+        user.approval_status = "approved"
+        db.commit()
         login = client.post("/api/v1/auth/google", json={"credential": "google-token"})
         assert login.status_code == 200, login.text
         assert login.json()["user"]["full_name"] == "New User"

@@ -1,5 +1,6 @@
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 
 
 class GoogleLoginRequest(BaseModel):
@@ -15,6 +16,7 @@ class UserResponse(BaseModel):
     full_name: str
     profile_picture: str | None
     is_active: bool
+    approval_status: Literal["pending", "approved", "rejected"]
 
     model_config = ConfigDict(from_attributes=True)
 
